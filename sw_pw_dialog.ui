@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>939</width>
+    <height>881</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <widget class="QPushButton" name="pushButton">
+    <property name="geometry">
+     <rect>
+      <x>240</x>
+      <y>280</y>
+      <width>461</width>
+      <height>81</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>14</pointsize>
+     </font>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">background-color: qlineargradient(spread:pad, x1:1, y1:0, x2:1, y2:0, stop:1 rgba(0, 170, 0, 255));
+color: rgb(255, 255, 255);
+background-color: qlineargradient(spread:repeat, x1:0.318, y1:0.522727, x2:1, y2:0, stop:0.983051 rgba(22, 92, 23, 255));</string>
+    </property>
+    <property name="text">
+     <string>Téléchargez un fichier SW</string>
+    </property>
+    <property name="autoDefault">
+     <bool>false</bool>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label">
+    <property name="geometry">
+     <rect>
+      <x>190</x>
+      <y>430</y>
+      <width>551</width>
+      <height>341</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+      <weight>75</weight>
+      <bold>true</bold>
+     </font>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+    <property name="wordWrap">
+     <bool>true</bool>
+    </property>
+   </widget>
+   <widget class="QProgressBar" name="progressBar">
+    <property name="geometry">
+     <rect>
+      <x>200</x>
+      <y>120</y>
+      <width>581</width>
+      <height>31</height>
+     </rect>
+    </property>
+    <property name="value">
+     <number>0</number>
+    </property>
+    <property name="alignment">
+     <set>Qt::AlignCenter</set>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>939</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+
+
+<!-- Date heure1 = Heure-pesée 1 = Date-pesée 1
+Date heure2 = Heure-pesée 2 = Date-pesée 2
+N° immatriculation = Véhicule
+Remorque = Remorque
+Point Passage1 Designation = Pont de la pesée 1
+Point Passage2 Designation = Pont de la pesée 2
+Produit designation = Produit
+Poids brut = Poids 2
+Poids tare = Poids 1
+Poids net = Poids net
+Tiers / Acconier designation = Tier
+Chargeur designation = Chargeur
+Transporteur designation =  Transporteur
+Navire / Origine designation = Origine/Navire
+Destination designation = Destination
+Montant perçu designation = Paiement
+Container = Conteneur
+N° Plomb = Plomb
+Reste à rembourser designation = TYPE CONTENEUR
+Activité = ACTIVITE
+Chauffeur = Chauffeur
+Chantier = N° Bon de livraison
+N° CAP = N° COLIS
+Numero = Code de pesée
+Point Passage1 = Pont de la pesée 1
+AutoEnlev / Embarq  designation = Remorque
+Utilisateur 1 = Opérateur 1
+Utilisateur 2 = Opérateur 2 -->

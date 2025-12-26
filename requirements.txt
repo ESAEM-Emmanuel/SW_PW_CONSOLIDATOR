@@ -1,0 +1,7 @@
+numpy==1.24.3
+pandas==1.5.3
+PyQt5
+openpyxl  # Pour lire/écrire les fichiers Excel .xlsx
+xlrd       # Pour lire les anciens fichiers .xls
+python-slugify
+pyinstaller  # pyinstaller --onefile --windowed --name "SW_PW_Consolidator" sw_pw_consolidator.py
