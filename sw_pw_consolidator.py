@@ -556,6 +556,14 @@
 #                          "Lecture LAPI1", "Date heure2", "Utilisateur 1", "Utilisateur 2"]
             
 #             # Colonnes sources (format SW) en version slug (sans accents, minuscules)
+#             # NOTE IMPORTANTE: Les correspondances sont maintenant mieux définies
+            
+#             # =========== CORRESPONDANCE DES COLONNES - DÉBUT ===========
+            
+#             # Listes des colonnes sources SW avec leurs correspondances PW
+#             # Les indices dans ces listes correspondent aux colonnes pw_columns
+            
+#             # Version slug (sans accents, minuscules)
 #             sw_columns_slug = ['date-pesee-1', 'heure-pesee-1', 'ndeg-immatriculation', 'remorque', 
 #                               'pont-de-la-pesee-1', 'pont-de-la-pesee-2', 'produit', 'poids-2', 
 #                               'poids-1', 'poids-net', 'tier', 'chargeur', 'transporteur', 
@@ -564,10 +572,9 @@
 #                               'ndeg-bon-de-livraison', 'ndeg-colis', 'code-de-pesee', 0, 
 #                               'pont-de-la-pesee-1', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 #                               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'remorque', 0, 0, 0, 
-#                               0, 0, 0, 0, 0, 0, 0, 0, 'date-pesee-2', 'heure-pesee-2', 
-#                               'operateur-1', 'operateur-2']
+#                               0, 0, 0, 0, 0, 0, 0, 0, 'date-pesee-2', 'heure-pesee-2', 'operateur-1', 'operateur-2']
             
-#             # Colonnes sources (format SW) en version originale (avec accents)
+#             # Version originale (avec accents)
 #             sw_columns = ['Date-pesée 1', 'Heure-pesée 1', 'N° immatriculation', 'Remorque', 
 #                          'Pont de la pesée 1', 'Pont de la pesée 2', 'Produit', 'Poids 2', 
 #                          'Poids 1', 'Poids net', 'Tier', 'Chargeur', 'Transporteur', 
@@ -576,8 +583,9 @@
 #                          'N° Bon de livraison', 'N° COLIS', 'Code de pesée', 0, 
 #                          'Pont de la pesée 1', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 #                          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Remorque', 0, 0, 0, 
-#                          0, 0, 0, 0, 0, 0, 0, 0, 'Date-pesée 2', 'Heure-pesée 2', 
-#                          'Opérateur 1', 'Opérateur 2']
+#                          0, 0, 0, 0, 0, 0, 0, 0, 'Date-pesée 2', 'Heure-pesée 2', 'Opérateur 1', 'Opérateur 2']
+            
+#             # =========== CORRESPONDANCE DES COLONNES - FIN ===========
             
 #             # ============================================
 #             # ÉTAPE 6: CHARGEMENT DU FICHIER EXCEL
@@ -677,57 +685,197 @@
 #                 sw_columns_slug_temp = [s if s else " " for s in sw_columns_slug_temp]
                 
 #                 # ============================================
-#                 # ÉTAPE 10: MAPPING DES COLONNES
+#                 # ÉTAPE 10: MAPPING MANUEL DES COLONNES
 #                 # ============================================
-                
-#                 # Parcourir chaque colonne cible
-#                 for k, i in zip(pw_columns, range(len(pw_columns))):
-#                     # ============================================
-#                     # CAS 1: COLONNES DATE/HEURE
-#                     # ============================================
-                    
-#                     # Si c'est une colonne de date
-#                     if sw_columns_slug_temp[i] and sw_columns_slug_temp[i].__contains__("date"):
-#                         # Combiner la date et l'heure
-#                         data[k] = pd.Series([f"{p} {m}" for p, m in zip(
-#                             df_sw[sw_columns_slug_temp[i]], 
-#                             df_sw["heure-pesee-" + sw_columns_slug_temp[i].split('-')[-1]]
-#                         )])
-                        
-#                         # Colonne d'heure correspondante
-#                         heure_col = "heure-pesee-" + sw_columns_slug_temp[i].split('-')[-1]
-                        
-#                         # Retirer la colonne heure de la liste temporaire
-#                         if heure_col in sw_columns_slug_temp:
-#                             sw_columns_slug_temp.pop(sw_columns_slug_temp.index(heure_col))
-                    
-#                     # ============================================
-#                     # CAS 2: COLONNES EN DOUBLE
-#                     # ============================================
-                    
-#                     else:
-#                         # Vérifier si la colonne est en double
-#                         if is_duplicates(k, pw_columns):
-#                             # Traitement spécial pour les colonnes en double
-#                             if i < len(pw_columns) - 1 and pw_columns[i] == pw_columns[i + 1]:
-#                                 # Créer deux colonnes pour les doublons
-#                                 data[k + "2"] = " "
-#                                 data[k] = " "
-#                             else:
-#                                 # Passer à l'itération suivante
-#                                 continue
-                        
-#                         # ============================================
-#                         # CAS 3: COLONNES NORMALES
-#                         # ============================================
-                        
-#                         else:
-#                             try:
-#                                 # Copier la colonne source vers la colonne cible
-#                                 data[k] = df_sw[sw_columns_slug_temp[i]]
-#                             except:
-#                                 # En cas d'erreur, créer une colonne vide
-#                                 data[k] = " "
+#                 # Créer le dictionnaire data en s'assurant de l'ordre des colonnes
+#                 data = {}
+
+#                 # 1. Colonnes spéciales qui nécessitent une combinaison
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Date heure1' ← 'date-pesee-1' + 'heure-pesee-1'")
+#                 data["Date heure1"] = pd.Series([f"{p} {m}" for p, m in zip(
+#                     df_sw["date-pesee-1"], df_sw["heure-pesee-1"]
+#                 )])
+
+#                 # 2. Mapping direct pour les colonnes PW dans l'ordre exact
+#                 # Suivant l'ordre de pw_columns
+
+#                 # Colonne 2: Véhicule
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Véhicule' ← 'ndeg-immatriculation'")
+#                 data["Véhicule"] = df_sw["ndeg-immatriculation"]
+
+#                 # Colonne 3: Remorque  
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Remorque' ← 'remorque'")
+#                 data["Remorque"] = df_sw["remorque"]
+
+#                 # Colonne 4: Point Passage1 Designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Point Passage1 Designation' ← 'pont-de-la-pesee-1'")
+#                 data["Point Passage1 Designation"] = df_sw["pont-de-la-pesee-1"]
+
+#                 # Colonne 5: Point Passage2 Designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Point Passage2 Designation' ← 'pont-de-la-pesee-2'")
+#                 data["Point Passage2 Designation"] = df_sw["pont-de-la-pesee-2"]
+
+#                 # Colonne 6: Produit designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Produit designation' ← 'produit'")
+#                 data["Produit designation"] = df_sw["produit"]
+
+#                 # Colonne 7: Poids brut
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Poids brut' ← 'poids-2'")
+#                 data["Poids brut"] = df_sw["poids-2"]
+
+#                 # Colonne 8: Poids tare
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Poids tare' ← 'poids-1'")
+#                 data["Poids tare"] = df_sw["poids-1"]
+
+#                 # Colonne 9: Poids net
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Poids net' ← 'poids-net'")
+#                 data["Poids net"] = df_sw["poids-net"]
+
+#                 # Colonne 10: Tiers / Acconier designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Tiers / Acconier designation' ← 'tier'")
+#                 data["Tiers / Acconier designation"] = df_sw["tier"]
+
+#                 # Colonne 11: Chargeur designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Chargeur designation' ← 'chargeur'")
+#                 data["Chargeur designation"] = df_sw["chargeur"]
+
+#                 # Colonne 12: Transporteur designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Transporteur designation' ← 'transporteur'")
+#                 data["Transporteur designation"] = df_sw["transporteur"]
+
+#                 # Colonne 13: Navire / Origine designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Navire / Origine designation' ← 'origine-navire'")
+#                 data["Navire / Origine designation"] = df_sw["origine-navire"]
+
+#                 # Colonne 14: Destination designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Destination designation' ← 'destination'")
+#                 data["Destination designation"] = df_sw["destination"]
+
+#                 # Colonne 15: Montant perçu designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Montant perçu designation' ← 'paiement'")
+#                 data["Montant perçu designation"] = df_sw["paiement"]
+
+#                 # Colonne 16: Container
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Container' ← 'conteneur'")
+#                 data["Container"] = df_sw["conteneur"]
+
+#                 # Colonne 17: N° Plomb
+#                 self.textEdit_status.append(f"🔗 Mapping: 'N° Plomb' ← 'plomb'")
+#                 data["N° Plomb"] = df_sw["plomb"]
+
+#                 # Colonne 18: Reste à rembourser designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Reste à rembourser designation' ← 'type-conteneur'")
+#                 data["Reste à rembourser designation"] = df_sw["type-conteneur"]
+
+#                 # Colonne 19: AutoEnlev / Embarq (vide)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'AutoEnlev / Embarq'")
+#                 data["AutoEnlev / Embarq"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 20: N° Colis (vide)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'N° Colis'")
+#                 data["N° Colis"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 21: Poids1 (vide - doublon de Poids tare)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Poids1'")
+#                 data["Poids1"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 22: Type (vide - doublon de type-conteneur)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Type'")
+#                 data["Type"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 23: Activité
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Activité' ← 'activite'")
+#                 data["Activité"] = df_sw["activite"]
+
+#                 # Colonne 24: Poids2 (vide - doublon de Poids brut)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Poids2'")
+#                 data["Poids2"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 25: Chauffeur
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Chauffeur' ← 'chauffeur'")
+#                 data["Chauffeur"] = df_sw["chauffeur"]
+
+#                 # Colonne 26: Chantier
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Chantier' ← 'ndeg-bon-de-livraison'")
+#                 data["Chantier"] = df_sw["ndeg-bon-de-livraison"]
+
+#                 # Colonne 27: N° CAP
+#                 self.textEdit_status.append(f"🔗 Mapping: 'N° CAP' ← 'ndeg-colis'")
+#                 data["N° CAP"] = df_sw["ndeg-colis"]
+
+#                 # Colonne 28: Numero
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Numero' ← 'code-de-pesee'")
+#                 data["Numero"] = df_sw["code-de-pesee"]
+
+#                 # Colonne 29: Numero1 (vide)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Numero1'")
+#                 data["Numero1"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 30: Point Passage1
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Point Passage1' ← 'pont-de-la-pesee-1'")
+#                 data["Point Passage1"] = df_sw["pont-de-la-pesee-1"]
+
+#                 # Colonne 31: Chargeur (vide - doublon)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Chargeur'")
+#                 data["Chargeur"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 32: Reste à rembourser (vide - doublon)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Reste à rembourser'")
+#                 data["Reste à rembourser"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 33: Transporteur (vide - doublon)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'Transporteur'")
+#                 data["Transporteur"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonnes 34-51: Toutes vides
+#                 for col in ["Type chargeur", "Chargeur  adresse1", "Type véhicule conteneur accepte", 
+#                             "Chargeur adresse2", "Chargeur adresse3", "Chargeur code postal", 
+#                             "Chargeur ville", "Chargeur pays", "Chargeur pays1", "Chargeur siret", 
+#                             "Type destination", "Type destination designation", "Destination adresse1", 
+#                             "Destination adresse2", "Destination adresse3", "Destination code postal", 
+#                             "Destination ville", "Destination pays", "Destination siret"]:
+#                     self.textEdit_status.append(f"⚪ Colonne vide: '{col}'")
+#                     data[col] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 52: Remorque designation (doublon)
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Remorque designation' ← 'remorque'")
+#                 data["Remorque designation"] = df_sw["remorque"]
+
+#                 # Colonne 53: N° Plomb designation (doublon)
+#                 self.textEdit_status.append(f"🔗 Mapping: 'N° Plomb designation' ← 'plomb'")
+#                 data["N° Plomb designation"] = df_sw["plomb"]
+
+#                 # Colonne 54: N° Colis designation (vide)
+#                 self.textEdit_status.append(f"⚪ Colonne vide: 'N° Colis designation'")
+#                 data["N° Colis designation"] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 55: Chauffeur designation (doublon)
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Chauffeur designation' ← 'chauffeur'")
+#                 data["Chauffeur designation"] = df_sw["chauffeur"]
+
+#                 # Colonne 56: AutoEnlev / Embarq  designation
+#                 self.textEdit_status.append(f"🔗 Mapping: 'AutoEnlev / Embarq  designation' ← 'remorque'")
+#                 data["AutoEnlev / Embarq  designation"] = df_sw["remorque"]
+
+#                 # Colonnes 57-63: Toutes vides
+#                 for col in ["Annulé", "CAP designation", "N° FID", "Lecteur RFID1", 
+#                             "Lecteur RFID1 Designation", "Lecture LAPI1"]:
+#                     self.textEdit_status.append(f"⚪ Colonne vide: '{col}'")
+#                     data[col] = pd.Series([""] * len(df_sw))
+
+#                 # Colonne 64: Date heure2
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Date heure2' ← 'date-pesee-2' + 'heure-pesee-2'")
+#                 data["Date heure2"] = pd.Series([f"{p} {m}" for p, m in zip(
+#                     df_sw["date-pesee-2"], df_sw["heure-pesee-2"]
+#                 )])
+
+#                 # Colonne 65: Utilisateur 1
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Utilisateur 1' ← 'operateur-1'")
+#                 data["Utilisateur 1"] = df_sw["operateur-1"]
+
+#                 # Colonne 66: Utilisateur 2
+#                 self.textEdit_status.append(f"🔗 Mapping: 'Utilisateur 2' ← 'operateur-2'")
+#                 data["Utilisateur 2"] = df_sw["operateur-2"]
                 
 #                 # ============================================
 #                 # ÉTAPE 11: FIN DU TRAITEMENT
@@ -858,6 +1006,12 @@
 #                 if output_filename != base_output_filename:
 #                     self.textEdit_status.append(f"   • Note: Le fichier a été renommé pour éviter l'écrasement")
                 
+#                 # Afficher un récapitulatif des nouvelles correspondances
+#                 self.textEdit_status.append(f"\n🎯 Nouvelles correspondances ajoutées:")
+#                 self.textEdit_status.append(f"   • 'Date heure2' ← 'date-pesee-2' + 'heure-pesee-2'")
+#                 self.textEdit_status.append(f"   • 'Utilisateur 1' ← 'operateur-1'")
+#                 self.textEdit_status.append(f"   • 'Utilisateur 2' ← 'operateur-2'")
+                
 #                 # ============================================
 #                 # ÉTAPE 19: AFFICHAGE DU BOUTON "OUVRIR DOSSIER"
 #                 # ============================================
@@ -920,6 +1074,7 @@
     
 #     # Démarrer la boucle d'événements de l'application
 #     sys.exit(app.exec_())
+
 
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QApplication, QMainWindow, QPushButton, QLabel, QFileDialog, QWidget, QVBoxLayout, QProgressBar, QTextEdit, QGroupBox, QMessageBox, QSpacerItem, QSizePolicy
@@ -1606,6 +1761,50 @@ class UI(QMainWindow):
                 
                 # Remplacer les zéros par des espaces
                 sw_columns_slug_temp = [s if s else " " for s in sw_columns_slug_temp]
+
+                # Fonction pour convertir la date et l'heure au format américain
+                def format_datetime_us(date_val, time_val):
+                    try:
+                        # Gérer les valeurs vides
+                        if pd.isna(date_val) or date_val == '' or pd.isna(time_val) or time_val == '':
+                            return ""
+                        
+                        # Convertir la date en datetime avec le format DD/MM/YYYY
+                        if isinstance(date_val, str):
+                            # Format européen DD/MM/YYYY
+                            date_obj = pd.to_datetime(date_val, format='%d/%m/%Y', errors='coerce')
+                        else:
+                            date_obj = pd.to_datetime(date_val, errors='coerce')
+                        
+                        # Convertir l'heure en datetime
+                        if isinstance(time_val, str):
+                            # Format HH:MM:SS
+                            time_obj = pd.to_datetime(time_val, format='%H:%M:%S', errors='coerce')
+                            if pd.notna(time_obj):
+                                time_obj = time_obj.time()
+                            else:
+                                return ""
+                        elif isinstance(time_val, pd.Timestamp):
+                            time_obj = time_val.time()
+                        else:
+                            time_obj = pd.to_datetime(time_val, errors='coerce')
+                            if pd.notna(time_obj):
+                                time_obj = time_obj.time()
+                            else:
+                                return ""
+                        
+                        # Vérifier si les conversions ont réussi
+                        if pd.isna(date_obj) or time_obj is None:
+                            return ""
+                        
+                        # Combiner date et heure
+                        datetime_combined = pd.Timestamp.combine(date_obj.date(), time_obj)
+                        
+                        # Formater au format MM/JJ/YYYY HH:MM:SS AM/PM
+                        return datetime_combined.strftime('%m/%d/%Y %I:%M:%S %p')
+                    except Exception as e:
+                        # Retourner une chaîne vide en cas d'erreur
+                        return ""
                 
                 # ============================================
                 # ÉTAPE 10: MAPPING MANUEL DES COLONNES
@@ -1613,14 +1812,13 @@ class UI(QMainWindow):
                 # Créer le dictionnaire data en s'assurant de l'ordre des colonnes
                 data = {}
 
-                # 1. Colonnes spéciales qui nécessitent une combinaison
-                self.textEdit_status.append(f"🔗 Mapping: 'Date heure1' ← 'date-pesee-1' + 'heure-pesee-1'")
-                data["Date heure1"] = pd.Series([f"{p} {m}" for p, m in zip(
-                    df_sw["date-pesee-1"], df_sw["heure-pesee-1"]
-                )])
-
-                # 2. Mapping direct pour les colonnes PW dans l'ordre exact
-                # Suivant l'ordre de pw_columns
+                # 1. Colonnes spéciales qui nécessitent une combinaison avec formatage de date
+                self.textEdit_status.append(f"🔗 Mapping: 'Date heure1' ← 'date-pesee-1' + 'heure-pesee-1' (format US)")
+                # Appliquer le formatage pour Date heure1
+                data["Date heure1"] = pd.Series([
+                    format_datetime_us(d, h) 
+                    for d, h in zip(df_sw["date-pesee-1"], df_sw["heure-pesee-1"])
+                ])
 
                 # Colonne 2: Véhicule
                 self.textEdit_status.append(f"🔗 Mapping: 'Véhicule' ← 'ndeg-immatriculation'")
@@ -1787,10 +1985,11 @@ class UI(QMainWindow):
                     data[col] = pd.Series([""] * len(df_sw))
 
                 # Colonne 64: Date heure2
-                self.textEdit_status.append(f"🔗 Mapping: 'Date heure2' ← 'date-pesee-2' + 'heure-pesee-2'")
-                data["Date heure2"] = pd.Series([f"{p} {m}" for p, m in zip(
-                    df_sw["date-pesee-2"], df_sw["heure-pesee-2"]
-                )])
+                self.textEdit_status.append(f"🔗 Mapping: 'Date heure2' ← 'date-pesee-2' + 'heure-pesee-2' (format US)")
+                data["Date heure2"] = pd.Series([
+                    format_datetime_us(d, h) 
+                    for d, h in zip(df_sw["date-pesee-2"], df_sw["heure-pesee-2"])
+                ])
 
                 # Colonne 65: Utilisateur 1
                 self.textEdit_status.append(f"🔗 Mapping: 'Utilisateur 1' ← 'operateur-1'")
